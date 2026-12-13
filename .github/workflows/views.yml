@@ -1,0 +1,31 @@
+name: noiz-views
+
+on:
+  schedule:
+    - cron: "*/30 * * * *"
+  workflow_dispatch:
+    inputs:
+      views:
+        description: "views to attempt"
+        default: "10"
+
+permissions: {}
+
+concurrency:
+  group: noiz-views
+  cancel-in-progress: false
+
+jobs:
+  hit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install curl_cffi
+      - run: python bot.py
+        env:
+          TARGET: https://noiz.bio/dweeb
+          TARGET_VIEWS: ${{ inputs.views || '10' }}
